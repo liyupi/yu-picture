@@ -103,19 +103,19 @@ ALTER TABLE space
 CREATE INDEX idx_spaceType ON space (spaceType);
 
 -- 空间成员表
-create table if not exists space_user
-(
-    id         bigint auto_increment comment 'id' primary key,
-    spaceId    bigint                                 not null comment '空间 id',
-    userId     bigint                                 not null comment '用户 id',
-    spaceRole  varchar(128) default 'viewer'          null comment '空间角色：viewer/editor/admin',
-    createTime datetime     default CURRENT_TIMESTAMP not null comment '创建时间',
-    updateTime datetime     default CURRENT_TIMESTAMP not null on update CURRENT_TIMESTAMP comment '更新时间',
-    -- 索引设计
-    UNIQUE KEY uk_spaceId_userId (spaceId, userId), -- 唯一索引，用户在一个空间中只能有一个角色
-    INDEX idx_spaceId (spaceId),                    -- 提升按空间查询的性能
-    INDEX idx_userId (userId)                       -- 提升按用户查询的性能
-) comment '空间用户关联' collate = utf8mb4_unicode_ci;
+CREATE TABLE `space_user` (
+      `id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT 'id',
+      `spaceId` bigint(20) NOT NULL COMMENT '空间 id',
+      `userId` bigint(20) NOT NULL COMMENT '用户 id',
+      `spaceRole` varchar(128) COLLATE utf8mb4_unicode_ci DEFAULT 'viewer' COMMENT '空间角色：viewer/editor/admin',
+      `createTime` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+      `updateTime` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+      `isDelete` tinyint(4) NOT NULL DEFAULT '0' COMMENT '是否删除',
+      PRIMARY KEY (`id`),
+      UNIQUE KEY `uk_spaceId_userId` (`spaceId`,`userId`),
+      KEY `idx_spaceId` (`spaceId`),
+      KEY `idx_userId` (`userId`)
+) ENGINE=InnoDB AUTO_INCREMENT=8 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='空间用户关联'
 
 -- 扩展用户表：新增会员功能
 ALTER TABLE user
